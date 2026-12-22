@@ -476,50 +476,6 @@ def recursive_xgb_predict(model: XGBRegressor, hist_df: pd.DataFrame, fut_df: pd
     return np.asarray(preds, dtype=float)
 
 
-@st.cache_data(show_spinner=False)
-def compute_rolling_snaive_drift(df: pd.DataFrame, is_california: bool) -> pd.DataFrame:
-    """Compare Seasonal Naive (s=24) vs. Seasonal Naive + Drift (s=24, win=168) across 24h & 168h."""
-    df = df.reset_index(drop=True)
-    if is_california:
-        test_start = int(df.index[df["Year"] == 2026].min())
-        n_origins = 20
-    else:
-        test_start = int(df.index[df["Time"] >= "2025-04-01 00:00:00"].min())
-        n_origins = 15
-
-    max_origin = len(df) - 168 - 1
-    if max_origin <= test_start:
-        return pd.DataFrame()
-
-    origins = np.linspace(test_start, max_origin, n_origins, dtype=int)
-    rows = []
-    for horizon in [24, 168]:
-        actuals, preds_s24, preds_drift = [], [], []
-        for origin in origins:
-            y_hist = df["Demand_MW"].iloc[:origin].to_numpy(dtype=float)
-            y_true = df["Demand_MW"].iloc[origin : origin + horizon].to_numpy(dtype=float)
-            actuals.append(y_true)
-            preds_s24.append(np.tile(y_hist[-24:], int(np.ceil(horizon / 24)))[:horizon])
-            preds_drift.append(
-                seasonal_naive_drift_forecast(
-                    y_hist, horizon=horizon, season_length=24, drift_window=168
-                )
-            )
-
-        y_all = np.concatenate(actuals)
-        m_s24 = evaluate_forecast(y_all, np.concatenate(preds_s24), model_name="Seasonal_Naive_24h")
-        m_s24["Horizon"] = f"{horizon}h"
-        m_drf = evaluate_forecast(
-            y_all, np.concatenate(preds_drift), model_name="Seasonal_Naive_Drift_24h (win=168)"
-        )
-        m_drf["Horizon"] = f"{horizon}h"
-        rows.extend([m_s24, m_drf])
-
-    return pd.DataFrame(rows)[
-        ["Horizon", "Model", "MAE_MW", "RMSE_MW", "MAPE_pct", "sMAPE_pct", "NRMSE_pct"]
-    ]
-
-
 # -------------------------------------------------------------------------
 # LOAD DATA & SIDEBAR CONTROLS
 # -------------------------------------------------------------------------
@@ -965,33 +921,3 @@ with tab4:
 
             st.markdown("**Simulated Window Error Metrics**")
             st.dataframe(pd.DataFrame(live_metrics), use_container_width=True, hide_index=True)
-
-    st.markdown("---")
-    st.markdown(
-        """
-        <div class="card-header">
-            <div class="card-header-title">Rolling-Origin Cross-Grid Benchmark Summary</div>
-            <div class="card-header-sub">Aggregated out-of-sample accuracy across 20 rolling origins in California (2026) and 15 rolling origins in Pakistan (FY2025).</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.caption(f"Rolling-Origin Drift Ablation — {grid_short} (Seasonal Naive vs. Seasonal Naive + Drift, 24h vs. 168h)")
-    drift_ablation_df = compute_rolling_snaive_drift(active_df, is_cal)
-    if not drift_ablation_df.empty:
-        st.dataframe(drift_ablation_df, use_container_width=True, hide_index=True)
-
-    b1, b2 = st.columns(2)
-    with b1:
-        if "cal_bench" in saved_res:
-            st.caption("California ISO (CAL 2026 Test Set)")
-            st.dataframe(saved_res["cal_bench"], use_container_width=True, hide_index=True)
-    with b2:
-        if "pak_bench" in saved_res:
-            st.caption("Pakistan National Grid (ISMO FY2025 Test Set)")
-            st.dataframe(saved_res["pak_bench"], use_container_width=True, hide_index=True)
-
-    if "cross_grid" in saved_res:
-        st.caption("Scale-Free Cross-Grid Transferability Matrix (MAPE % & NRMSE %)")
-        st.dataframe(saved_res["cross_grid"], use_container_width=True, hide_index=True)
