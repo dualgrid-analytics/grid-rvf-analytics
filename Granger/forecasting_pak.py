@@ -1,6 +1,5 @@
 from pathlib import Path
 import sys
-import warnings
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -18,8 +17,6 @@ from metrics import (
     residual_diagnostics,
     seasonal_naive_drift_forecast,
 )
-
-warnings.filterwarnings("ignore")
 
 DATA_DIR = ROOT_DIR / "Data" / "processed"
 FIG_DIR = ROOT_DIR / "figures"

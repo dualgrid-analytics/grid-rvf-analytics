@@ -8,7 +8,7 @@ from statsmodels.tsa.seasonal import MSTL
 plt.rcParams["figure.dpi"] = 130
 sns.set_theme(style="whitegrid", context="notebook")
 
-DATA_DIR = Path("data/processed")
+DATA_DIR = Path(__file__).resolve().parents[1] / "Data" / "processed"
 FIG_DIR = Path("figures")
 RES_DIR = Path("results")
 FIG_DIR.mkdir(parents=True, exist_ok=True)

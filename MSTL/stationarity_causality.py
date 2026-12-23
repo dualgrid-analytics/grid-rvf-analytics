@@ -1,6 +1,5 @@
 from pathlib import Path
 import sys
-import warnings
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -15,9 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT_DIR / "src"))
 from metrics import make_fourier_terms
 
-warnings.filterwarnings("ignore")
-
-DATA_DIR = Path("data/processed")
+DATA_DIR = ROOT_DIR / "Data" / "processed"
 FIG_DIR = Path("figures")
 RES_DIR = Path("results")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -69,7 +66,7 @@ def run_prewhitened_granger(
 
     # Statsmodels expects [effect, cause]
     data_matrix = np.column_stack([y_pw, x_pw])
-    gc_res = grangercausalitytests(data_matrix, maxlag=max_lag, verbose=False)
+    gc_res = grangercausalitytests(data_matrix, maxlag=max_lag)
 
     rows = []
     for lag in range(1, max_lag + 1):

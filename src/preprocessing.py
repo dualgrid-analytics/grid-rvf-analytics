@@ -2,8 +2,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-RAW_DIR = Path("data/raw")
-PROCESSED_DIR = Path("data/processed")
+DATA_DIR = Path(__file__).resolve().parents[1] / "Data"
+RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 
