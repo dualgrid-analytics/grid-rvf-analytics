@@ -48,8 +48,12 @@ def summary():
     for grid in FILES:
         df = frame(grid)
         profile = df.groupby(df.time.dt.hour).Demand_MW.mean()
+        starts = origins(grid)
+        # Match the original simulator's midpoint for each forecast horizon.
+        defaults = {str(h): starts[0] + (len(df) - h - 1 - starts[0]) // 2
+                    for h in (24, 168)}
         grids[grid] = dict(profile=(profile / profile.mean() * 100).round(4).tolist(),
-                           origins=origins(grid), count=len(df))
+                           origins=starts, defaultOrigins=defaults, count=len(df))
     return dict(grids=grids, tables=tables)
 
 
@@ -147,7 +151,8 @@ def export(directory):
     for grid in FILES:
         write(grid, telemetry(grid))
         write(grid + "/mstl", decomposition(grid))
-        for origin in origins(grid):
+        meta = summary()["grids"][grid]
+        for origin in sorted(set(meta["origins"]).union(meta["defaultOrigins"].values())):
             write(f"{grid}/{origin}", forecast(grid, origin))
 
 

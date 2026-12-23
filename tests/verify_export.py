@@ -19,7 +19,7 @@ def verify(folder):
         assert all(abs(sum(parts) - actual) < 0.003 for parts, actual in zip(components, observed))
         table = info["tables"]["cal_forecast_benchmark" if grid == "cal" else "pak_forecast_validation"]
         scores = {(int(r["Horizon"][:-1]), r["Model"]): [] for r in table}
-        for origin in meta["origins"]:
+        for origin in sorted(set(meta["origins"]).union(meta["defaultOrigins"].values())):
             result = read(folder / grid, origin)
             if result["warnings"]:
                 print("Convergence warning", grid, data["times"][origin], result["warnings"])
@@ -30,7 +30,8 @@ def verify(folder):
                 mape = mean(abs(y - p) / y * 100 for y, p in zip(actual, pred))
                 row = next(r for r in result["scores"][str(h)] if r["Model"] == model)
                 assert abs(row["MAPE_pct"] - mape) < 0.0051, (grid, origin, h, model)
-                errors.append(mape)
+                if origin in meta["origins"]:
+                    errors.append(mape)
         for row in table:
             key = (int(row["Horizon"][:-1]), row["Model"])
             print(grid, *key, "MAPE %", round(mean(scores[key]), 2), "archive", row["MAPE_pct"])

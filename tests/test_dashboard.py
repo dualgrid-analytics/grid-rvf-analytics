@@ -19,6 +19,10 @@ class DashboardTests(unittest.TestCase):
                 self.assertAlmostEqual(np.mean(meta["profile"]), 100, places=3)
                 self.assertTrue(data["times"][meta["origins"][0]].startswith(first))
                 self.assertTrue(all(o + 168 <= size for o in meta["origins"]))
+                self.assertEqual(len(meta["origins"]), 20 if grid == "cal" else 15)
+                expected = ({"24": 47664, "168": 47592} if grid == "cal"
+                            else {"24": 7655, "168": 7583})
+                self.assertEqual(meta["defaultOrigins"], expected)
 
     def test_out_of_sample_bounds(self):
         for grid in d.FILES:

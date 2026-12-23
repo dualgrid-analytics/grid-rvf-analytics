@@ -250,9 +250,12 @@ export function Diagnostics({ tables }: { tables: Summary["tables"] }) {
   );
 }
 export function Forecast({ data, summary, grid }: Props) {
-  const { origins } = summary.grids[grid];
+  const { origins, defaultOrigins } = summary.grids[grid];
   const [h, setH] = useState(24);
-  const [origin, setOrigin] = useState(origins[0]);
+  const [manualStart, setOrigin] = useState<number | null>(null);
+  const midpoint = defaultOrigins[h];
+  const origin = manualStart ?? midpoint;
+  const starts = [...new Set([...origins, midpoint])].sort((a, b) => a - b);
   const [selected, select] = useState([
     "XGBoost_Causal",
     "Seasonal_Naive_24h",
@@ -305,8 +308,7 @@ export function Forecast({ data, summary, grid }: Props) {
               onChange={(e) => {
                 const next = +e.target.value;
                 setH(next);
-                if (origin + next > data.times.length)
-                  setOrigin(origins.at(-1)!);
+                if (origin + next > data.times.length) setOrigin(null);
               }}
             >
               <option value={24}>Day ahead · 24h</option>
@@ -314,17 +316,21 @@ export function Forecast({ data, summary, grid }: Props) {
             </select>
           </label>
           <label>
-            Benchmark start
+            Forecast start
             <select
-              value={origins.includes(origin) ? origin : ""}
-              onChange={(e) => setOrigin(+e.target.value)}
+              value={starts.includes(origin) ? origin : ""}
+              onChange={(e) => {
+                const start = +e.target.value;
+                setOrigin(start === midpoint ? null : start);
+              }}
             >
               <option value="" disabled>
                 Custom start
               </option>
-              {origins.map((o) => (
+              {starts.map((o) => (
                 <option value={o} key={o}>
                   {dateLabel(data.times[o])} · {data.times[o].slice(11)}
+                  {o === midpoint ? " (midpoint)" : ""}
                 </option>
               ))}
             </select>
@@ -393,6 +399,7 @@ export function Forecast({ data, summary, grid }: Props) {
           <section className="card content">
             <h2>Selected window errors</h2>
             <p>
+              These errors cover only the {h} hours starting at {data.times[origin]}.
               Lower values indicate smaller errors.{" "}
               {grid === "cal" &&
                 "EIA issue times are unavailable, so treat the operator series as a reference only."}
@@ -417,8 +424,8 @@ export function Forecast({ data, summary, grid }: Props) {
         <h2>Saved rolling benchmarks</h2>
         <p>
           Original results pooled over {origins.length} starts in {names[grid]}{" "}
-          at the {h}-hour horizon. Software versions and fit convergence can
-          affect reruns.
+          at the {h}-hour horizon. Changing the forecast start leaves these
+          scores unchanged.
         </p>
         <Table rows={table.filter(filter)} label="Grid benchmark" />
         <details>

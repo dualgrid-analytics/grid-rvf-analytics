@@ -429,7 +429,7 @@ function Notes({ close }: { close: () => void }) {
         <p>
           {api
             ? "Python API connected for on-demand simulations."
-            : "This edition uses Python forecasts computed at the original benchmark start times."}
+            : "Python forecasts are available at the midpoint for each horizon and at all original benchmark starts."}
         </p>
       </article>
     </Modal>
@@ -577,7 +577,7 @@ export default function Page() {
             ) : tab === 2 ? (
               <Diagnostics tables={summary.data.tables} />
             ) : (
-              <Forecast grid={grid} data={data} summary={summary.data} />
+              <Forecast key={grid} grid={grid} data={data} summary={summary.data} />
             )}
           </div>
           <footer>

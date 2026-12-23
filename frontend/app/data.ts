@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 export type Grid = "cal" | "pak";
 export type RecordRow = Record<string, number | string | null>;
 export type Summary = {
-  grids: Record<Grid, { profile: number[]; origins: number[]; count: number }>;
+  grids: Record<Grid, {
+    profile: number[];
+    origins: number[];
+    defaultOrigins: Record<number, number>;
+    count: number;
+  }>;
   tables: Record<string, RecordRow[]>;
 };
 export type Data = { times: string[]; values: number[][] };

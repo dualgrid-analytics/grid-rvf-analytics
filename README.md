@@ -35,7 +35,7 @@ Open [the dashboard](http://localhost:3000) or [the API documentation](http://12
 
 A repository administrator can select **GitHub Actions** as the publishing source in **Settings → Pages**. Then run **Actions → Publish Grid RVF → Run workflow** on `main`. The [manual workflow](.github/workflows/pages.yml) runs tests, generates the data with Python, builds Next.js under the repository path and deploys the static site. Pushing a commit alone does not publish it. See [GitHub’s custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-The static site offers all 20 California and 15 Pakistan benchmark starts. It includes the hourly data, decomposition, diagnostic tables and forecasts for both horizons. The export is generated during deployment and is excluded from Git. Custom forecast starts require a running Python API.
+The simulator defaults to the midpoint of the available forecast starts for each grid and horizon. The static site also offers all 20 California and 15 Pakistan benchmark starts. Selected window errors cover one forecast. Saved rolling benchmarks use only the original starts. The export is generated during deployment and is excluded from Git. Custom forecast starts require a running Python API.
 
 To preview a static build at the root of a local server, run these commands from the repository root after installing both sets of dependencies.
 
